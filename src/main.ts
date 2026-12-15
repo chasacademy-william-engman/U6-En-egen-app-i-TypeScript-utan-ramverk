@@ -1,9 +1,9 @@
 import { fetchJson, urlFor, SITES_URL } from "./api";
-import { parseList } from "./parse";
-import { renderList, renderSearchResults, renderSavedList } from "./render";
+import { parseSavedStops, parseStops } from "./parse";
+import { renderSearchResults, renderSavedList } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
 import type { Stop, SavedStop, ButtonState } from "./types";
-import { writeSaved } from "./storage";
+import { writeSaved, readSaved } from "./storage";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -54,16 +54,18 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
+const savedStops = parseSavedStops(readSaved()).items;
+
 const state: {
-  items: Stop[];
+  allStops: Stop[];
   skipped: number;
   saved: SavedStop[];
   selectedId: number | null;
 } = {
-  items: [],
+  allStops: [],
   skipped: 0,
-  saved: [],
-  selectedId: null, // ingen hållplats vald än
+  saved: savedStops,
+  selectedId: savedStops[0]?.id ?? null, // the first saved stop, or none
 };
 
 const searchState: { allStops: Stop[]; results: Stop[] } = {
@@ -71,16 +73,7 @@ const searchState: { allStops: Stop[]; results: Stop[] } = {
   results: [],
 };
 
-// ---------- 3. Actions – de enda funktionerna som ändrar något ----------
-
-// Ritar det som finns i state just nu.
-function render(): void {
-  renderList(el.departures, state.items);
-
-  const skipped =
-    state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
-  el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
-}
+// ---------- 3. Actions – de enda funktionerna som ändrar något ---------
 
 function renderSearch(): void {
   renderSearchResults(el.searchResults, searchState.results, state.saved);
@@ -111,7 +104,6 @@ function setButtonState(
   label.textContent = labels[buttonState];
   button.disabled = buttonState === "loading";
 
-  // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
   window.clearTimeout(resetTimer);
   if (buttonState === "success") {
     resetTimer = window.setTimeout(
@@ -130,11 +122,11 @@ async function load(): Promise<void> {
 
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
-    const parsed = parseList(data); // gränsen: unknown in, appens typer ut
-    state.items = parsed.items; // appen: härifrån litar vi på typerna
+    const parsed = parseStops(data); // gränsen: unknown in, appens typer ut
+    state.allStops = parsed.items; // appen: härifrån litar vi på typerna
     state.skipped = parsed.skipped;
 
-    render();
+    // render();
     setButtonState(loadButton, loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
     // Det som kastas är också unknown.
@@ -154,7 +146,7 @@ async function search(): Promise<void> {
   try {
     if (searchState.allStops.length === 0) {
       const data = await fetchJson(SITES_URL, latency);
-      const parsed = parseList(data);
+      const parsed = parseStops(data);
       searchState.allStops = parsed.items;
     }
 
@@ -203,3 +195,7 @@ el.searchResults.addEventListener("submit", (event) => {
   if (!(event.target instanceof HTMLFormElement)) return;
   saveStop(event.target);
 });
+
+// ---------- 6. Start ----------
+
+renderSavedList(el.savedList, state.saved, state.selectedId);

@@ -5,27 +5,6 @@
 
 import type { Stop, SavedStop } from "./types";
 
-// ---------- Exemplet ----------
-
-function itemToElement(item: Stop, index: number): HTMLLIElement {
-  const li = document.createElement("li");
-  li.className = "event";
-  // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
-  li.style.setProperty("--i", String(index));
-
-  const body = document.createElement("div");
-  body.className = "event__body";
-
-  const title = document.createElement("h2");
-  title.className = "event__title";
-  // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
-  title.textContent = item.name;
-
-  body.append(title);
-  li.append(body);
-  return li;
-}
-
 function stopToElement(
   stop: Stop,
   saved: SavedStop | undefined,
@@ -120,16 +99,4 @@ export function renderSavedList(
   listEl.replaceChildren(
     ...saved.map((stop) => savedToElement(stop, selectedId)),
   );
-}
-
-export function renderList(listEl: HTMLElement, items: Stop[]): void {
-  if (items.length === 0) {
-    const empty = document.createElement("li");
-    empty.className = "events__empty";
-    empty.textContent = "Inget att visa.";
-    listEl.replaceChildren(empty);
-    return;
-  }
-
-  listEl.replaceChildren(...items.map(itemToElement));
 }

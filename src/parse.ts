@@ -14,7 +14,7 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { Stop, ParsedList } from "./types";
+import type { Stop, SavedStop, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -25,24 +25,21 @@ import type { Stop, ParsedList } from "./types";
 //   - Saknas hela listan kastas ett fel, och appen visar felläget.
 //   - Är en enda rad trasig hoppas den över, och resten visas.
 
-export function parseList(data: unknown): ParsedList<Stop> {
-  if (typeof data !== "object" || data === null) {
-    throw new Error("datan är inte ett objekt");
-  }
-  if (!Array.isArray(data)) {
-    throw new Error("datan är inte en lista med hållplatser");
-  }
+/* Generic Parse Function*/
+export function parseList<T>(
+  data: unknown,
+  parseItem: (raw: unknown) => T | null,
+): ParsedList<T> | null {
+  if (!Array.isArray(data)) return null;
 
-  // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
   const rawItems: unknown[] = data;
-
-  const items: Stop[] = [];
+  const items: T[] = [];
   let skipped = 0;
 
   for (const raw of rawItems) {
-    const item = parseStop(raw);
+    const item = parseItem(raw);
     if (item === null) {
-      skipped += 1;
+      skipped++;
     } else {
       items.push(item);
     }
@@ -51,12 +48,35 @@ export function parseList(data: unknown): ParsedList<Stop> {
   return { items, skipped };
 }
 
-// Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
+export function parseStops(data: unknown): ParsedList<Stop> {
+  const parsed = parseList(data, parseStop);
+  // A broken response from SL is a real error.
+  if (parsed === null)
+    throw new Error("datan är inte en lista med hållplatser");
+  return parsed;
+}
+
+export function parseSavedStops(data: unknown): ParsedList<SavedStop> {
+  // Nothing saved yet is normal: start with an empty list.
+  return parseList(data, parseSavedStop) ?? { items: [], skipped: 0 };
+}
+
+/* Type Guards */
+
 function parseStop(raw: unknown): Stop | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("id" in raw) || typeof raw.id !== "number") return null;
   if (!("name" in raw) || typeof raw.name !== "string") return null;
 
-  // Bara det appen använder följer med in. Resten av datan stannar utanför.
   return { id: raw.id, name: raw.name };
+}
+
+function parseSavedStop(raw: unknown): SavedStop | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  if (!("id" in raw) || typeof raw.id !== "number") return null;
+  if (!("name" in raw) || typeof raw.name !== "string") return null;
+  if (!("walkMinutes" in raw) || typeof raw.walkMinutes !== "number")
+    return null;
+
+  return { id: raw.id, name: raw.name, walkMinutes: raw.walkMinutes };
 }
