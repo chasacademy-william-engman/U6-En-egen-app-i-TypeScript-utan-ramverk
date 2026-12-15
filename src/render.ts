@@ -3,7 +3,7 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Stop } from "./types";
+import type { Stop, SavedStop } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -26,7 +26,10 @@ function itemToElement(item: Stop, index: number): HTMLLIElement {
   return li;
 }
 
-function stopToElement(stop: Stop): HTMLLIElement {
+function stopToElement(
+  stop: Stop,
+  saved: SavedStop | undefined,
+): HTMLLIElement {
   const li = document.createElement("li");
 
   const form = document.createElement("form");
@@ -54,7 +57,15 @@ function stopToElement(stop: Stop): HTMLLIElement {
   const button = document.createElement("button");
   button.className = "button-outline";
   button.type = "submit";
-  button.textContent = "Spara";
+
+  if (saved === undefined) {
+    button.textContent = "Spara";
+  } else {
+    // Redan sparad: visa det, och fyll i gångtiden som sparades.
+    button.textContent = "Sparad";
+    button.dataset.state = "success";
+    minutes.value = String(saved.walkMinutes);
+  }
 
   form.append(name, label, button);
   li.append(form);
@@ -64,8 +75,51 @@ function stopToElement(stop: Stop): HTMLLIElement {
 export function renderSearchResults(
   listEl: HTMLElement,
   results: Stop[],
+  saved: SavedStop[],
 ): void {
-  listEl.replaceChildren(...results.map(stopToElement));
+  listEl.replaceChildren(
+    ...results.map((stop) =>
+      stopToElement(
+        stop,
+        saved.find((s) => s.id === stop.id),
+      ),
+    ),
+  );
+}
+
+function savedToElement(
+  stop: SavedStop,
+  selectedId: number | null,
+): HTMLLIElement {
+  const li = document.createElement("li");
+  li.className = "saved-stop";
+
+  const pick = document.createElement("button");
+  pick.type = "button";
+  pick.textContent = `${stop.name} · ${stop.walkMinutes} min`;
+  pick.dataset.action = "pick";
+  pick.dataset.stopId = String(stop.id);
+  pick.setAttribute("aria-pressed", String(stop.id === selectedId));
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "×";
+  remove.dataset.action = "remove";
+  remove.dataset.stopId = String(stop.id);
+  remove.setAttribute("aria-label", `Ta bort ${stop.name}`);
+
+  li.append(pick, remove);
+  return li;
+}
+
+export function renderSavedList(
+  listEl: HTMLElement,
+  saved: SavedStop[],
+  selectedId: number | null,
+): void {
+  listEl.replaceChildren(
+    ...saved.map((stop) => savedToElement(stop, selectedId)),
+  );
 }
 
 export function renderList(listEl: HTMLElement, items: Stop[]): void {

@@ -173,6 +173,10 @@ button {
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
+}
+
+.load-button,
+.button-outline {
   transition:
     background-color 200ms ease,
     transform 100ms ease;
@@ -187,7 +191,8 @@ button {
   cursor: progress;
 }
 
-.load-button:active:not(:disabled) {
+.load-button:active:not(:disabled),
+.button-outline:active:not(:disabled) {
   transform: scale(0.96);
 }
 
@@ -225,6 +230,11 @@ button {
   border-radius: var(--radius-pill);
   background: none;
   color: var(--accent);
+}
+
+.button-outline[data-state="success"] {
+  border-color: var(--success);
+  color: var(--success);
 }
 
 /* ---------- Search ---------- */

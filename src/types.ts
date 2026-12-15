@@ -29,6 +29,10 @@ export type Stop = {
   name: string;
 };
 
+export type SavedStop = Stop & {
+  walkMinutes: number;
+};
+
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
 export type ParsedList<T> = {
   items: T[];

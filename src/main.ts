@@ -1,8 +1,9 @@
 import { fetchJson, urlFor, SITES_URL } from "./api";
 import { parseList } from "./parse";
-import { renderList, renderSearchResults } from "./render";
+import { renderList, renderSearchResults, renderSavedList } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
-import type { Stop, ButtonState } from "./types";
+import type { Stop, SavedStop, ButtonState } from "./types";
+import { writeSaved } from "./storage";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -44,6 +45,7 @@ const el = {
   searchLabel: find(".search-button__label"),
   searchResults: find("#search-results"),
   searchStatus: find("#search-status"),
+  savedList: find("#saved-list"),
   status: find("#status"),
   departures: find(".departures"),
 };
@@ -52,9 +54,16 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: Stop[]; skipped: number } = {
+const state: {
+  items: Stop[];
+  skipped: number;
+  saved: SavedStop[];
+  selectedId: number | null;
+} = {
   items: [],
   skipped: 0,
+  saved: [],
+  selectedId: null, // ingen hållplats vald än
 };
 
 const searchState: { allStops: Stop[]; results: Stop[] } = {
@@ -74,7 +83,7 @@ function render(): void {
 }
 
 function renderSearch(): void {
-  renderSearchResults(el.searchResults, searchState.results);
+  renderSearchResults(el.searchResults, searchState.results, state.saved);
 
   const count = searchState.results.length;
   const word = count === 1 ? "hållplats" : "hållplatser";
@@ -159,11 +168,38 @@ async function search(): Promise<void> {
   }
 }
 
-// ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
+// ---------- 4. Storage Handler ----------
+
+function saveStop(form: HTMLFormElement): void {
+  const id = Number(form.dataset.stopId);
+  const walkMinutes = Number(new FormData(form).get("minutes"));
+
+  const stop = searchState.results.find((s) => s.id === id);
+  if (stop === undefined || !Number.isInteger(walkMinutes) || walkMinutes < 1)
+    return;
+
+  const saved: SavedStop = { ...stop, walkMinutes };
+
+  state.saved = [...state.saved.filter((stop) => stop.id !== id), saved];
+  writeSaved(state.saved);
+
+  state.selectedId = id;
+  renderSavedList(el.savedList, state.saved, state.selectedId);
+  renderSearch();
+  // void showDepartures();
+}
+
+// ---------- 5. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+
 el.searchButton.addEventListener("click", () => void search());
 el.searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void search();
+});
+el.searchResults.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!(event.target instanceof HTMLFormElement)) return;
+  saveStop(event.target);
 });
