@@ -289,12 +289,20 @@ button {
   width: 4rem;
 }
 
+.search__status {
+  color: var(--muted);
+}
+
 /* ---------- Saved stops ---------- */
 
 .saved__list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs);
+}
+
+.saved__stops__status {
+  color: var(--muted);
 }
 
 .saved-stop {

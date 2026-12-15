@@ -56,27 +56,6 @@
           role="status"
           aria-live="polite"
         ></p>
-        <!-- render.ts ritar ett <li> per hållplats som hittas. Så här ser en rad ut:
-          <li>
-            <form class="search-result" data-stop-id="9192">
-              <span class="search-result__name">Slussen</span>
-              <label class="search-result__walk">
-                Gångtid
-                <input
-                  class="search-result__minutes"
-                  type="number"
-                  name="minutes"
-                  min="1"
-                  max="60"
-                  placeholder="–"
-                  required
-                />
-                min
-              </label>
-              <button class="button-outline" type="submit">Spara</button>
-            </form>
-          </li>
-        -->
         <ul
           class="search__results"
           id="search-results"
@@ -108,6 +87,13 @@
 
       <section class="saved" aria-labelledby="saved-heading">
         <h2 id="saved-heading">Mina hållplatser</h2>
+
+        <p
+          class="saved__stops__status"
+          id="saved-stops-status"
+          role="status"
+          aria-live="polite"
+        ></p>
 
         <ul class="saved__list" id="saved-list">
           <li class="saved-stop">

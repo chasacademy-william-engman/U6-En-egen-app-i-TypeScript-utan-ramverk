@@ -95,7 +95,10 @@ export function renderSavedList(
   listEl: HTMLElement,
   saved: SavedStop[],
   selectedId: number | null,
+  savedStopStatus: HTMLElement,
 ): void {
+  savedStopStatus.textContent =
+    saved.length > 0 ? "" : "Inga sparade hållplatser.";
   listEl.replaceChildren(
     ...saved.map((stop) => savedToElement(stop, selectedId)),
   );

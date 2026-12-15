@@ -3,7 +3,7 @@ import { parseSavedStops, parseStops } from "./parse";
 import { renderSearchResults, renderSavedList } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
 import type { Stop, SavedStop, ButtonState } from "./types";
-import { writeSaved, readSaved } from "./storage";
+import { writeSaved, readSaved, removeSaved } from "./storage";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -46,6 +46,7 @@ const el = {
   searchResults: find("#search-results"),
   searchStatus: find("#search-status"),
   savedList: find("#saved-list"),
+  savedStopStatus: find("#saved-stops-status"),
   status: find("#status"),
   departures: find(".departures"),
 };
@@ -161,6 +162,16 @@ async function search(): Promise<void> {
 }
 
 // ---------- 4. Storage Handler ----------
+function pickStop(id: number): void {
+  state.selectedId = id;
+  renderSavedList(
+    el.savedList,
+    state.saved,
+    state.selectedId,
+    el.savedStopStatus,
+  );
+  // void showDepartures(); // senare: hämta avgångar för den valda
+}
 
 function saveStop(form: HTMLFormElement): void {
   const id = Number(form.dataset.stopId);
@@ -176,9 +187,31 @@ function saveStop(form: HTMLFormElement): void {
   writeSaved(state.saved);
 
   state.selectedId = id;
-  renderSavedList(el.savedList, state.saved, state.selectedId);
+  renderSavedList(
+    el.savedList,
+    state.saved,
+    state.selectedId,
+    el.savedStopStatus,
+  );
   renderSearch();
   // void showDepartures();
+}
+
+function removeStop(id: number): void {
+  state.saved = removeSaved(state.saved, id);
+
+  // Var den borttagna vald? Välj då den första som är kvar, eller ingen.
+  if (state.selectedId === id) {
+    state.selectedId = state.saved[0]?.id ?? null;
+  }
+
+  renderSavedList(
+    el.savedList,
+    state.saved,
+    state.selectedId,
+    el.savedStopStatus,
+  );
+  renderSearch(); // sökträffen går tillbaka till "Spara"
 }
 
 // ---------- 5. Wiring – lyssna på vad användaren vill, anropa en action ----------
@@ -195,7 +228,26 @@ el.searchResults.addEventListener("submit", (event) => {
   if (!(event.target instanceof HTMLFormElement)) return;
   saveStop(event.target);
 });
+el.savedList.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+
+  // Närmaste knapp uppåt från det som klickades.
+  const button = event.target.closest("button");
+  if (button === null) return;
+
+  const id = Number(button.dataset.stopId);
+  if (!Number.isInteger(id)) return;
+
+  if (button.dataset.action === "pick") pickStop(id);
+  if (button.dataset.action === "remove") removeStop(id);
+});
 
 // ---------- 6. Start ----------
 
-renderSavedList(el.savedList, state.saved, state.selectedId);
+renderSavedList(
+  el.savedList,
+  state.saved,
+  state.selectedId,
+  el.savedStopStatus,
+);
+renderSearch();
