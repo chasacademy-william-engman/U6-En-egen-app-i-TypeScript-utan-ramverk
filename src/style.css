@@ -13,12 +13,31 @@
   --error: #e03131;
   --radius: 12px;
 
+  /* Hinner jag? – palette */
+  --line-bg: #1f2a44;
+  --ok-edge: #2f7d46;
+  --ok-bg: #e3f1e6;
+  --ok-text: #1d6b35;
+  --run-edge: #c26a00;
+  --run-bg: #fdebd3;
+  --run-text: #8a4b00;
+  --missed-edge: #9a9a9a;
+  --missed-bg: #ecebe7;
+  --missed-text: #4a4a4a;
+  --cancelled-edge: #b42318;
+  --cancelled-bg: #fde8e6;
+  --cancelled-text: #a3271b;
+
   --cat-musik: #ae3ec9;
   --cat-mat: #e8590c;
   --cat-sport: #1971c2;
   --cat-kultur: #2b8a3e;
 
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   line-height: 1.4;
 }
 
@@ -30,6 +49,10 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+}
+
+p {
+  margin: 0;
 }
 
 .visually-hidden {
@@ -206,6 +229,78 @@ body {
 .status {
   margin: 0 0 12px;
   color: var(--muted);
+}
+
+/* ---------- Search ---------- */
+
+.search {
+  display: grid;
+  gap: 0.5em;
+  margin-bottom: 1.5em;
+  padding: 1em;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.search h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.search-bar-container,
+.search-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.search input {
+  min-height: 3em;
+  padding: 0 0.7em;
+  border: 1px solid var(--border);
+  border-radius: 0.5em;
+  font: inherit;
+}
+
+#search-bar {
+  flex: 1;
+}
+
+.search__results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-result {
+  padding: 0.5em 1em;
+  border: 1px solid var(--border);
+  border-radius: 0.5em;
+
+  label {
+    color: var(--muted);
+  }
+}
+
+.search-result__name {
+  flex: 1;
+  font-weight: 600;
+}
+
+.search-result__minutes {
+  width: 4em;
+}
+
+.button-outline {
+  padding: 0.5em 1em;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
 }
 
 /* ---------- The list of events ---------- */

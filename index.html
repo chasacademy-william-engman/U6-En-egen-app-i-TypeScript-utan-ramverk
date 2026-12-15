@@ -23,6 +23,80 @@
         </button>
       </header>
 
+      <section class="search" aria-labelledby="search-heading">
+        <h2 class="search__heading" id="search-heading">Sök hållplats</h2>
+
+        <form class="search-bar-container" id="search-form" role="search">
+          <input
+            class="search__input"
+            type="search"
+            id="search-bar"
+            name="q"
+            aria-labelledby="search-heading"
+            placeholder="T.ex. Slussen"
+            autocomplete="off"
+            required
+          />
+
+          <button
+            class="load-button"
+            id="search-button"
+            type="submit"
+            data-state="idle"
+          >
+            <span class="load-button__icon" aria-hidden="true"></span>
+            <span class="load-button__label">Sök</span>
+          </button>
+        </form>
+
+        <!-- "Söker …" eller "Inga hållplatser hittades." Döljs när den är tom. -->
+        <p
+          class="search__status"
+          id="search-status"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <!-- render.ts ritar ett <li> per hållplats som hittas. Så här ser en rad ut:
+        <li>
+          <form class="search-result" data-stop-id="9192">
+            <span class="search-result__name">Slussen</span>
+            <label class="search-result__walk">
+              Gångtid
+              <input class="search-result__minutes" type="number" name="minutes"
+                      min="1" max="60" placeholder="–" required />
+              min
+            </label>
+            <button class="button-outline" type="submit">Spara</button>
+          </form>
+        </li>
+        -->
+        <ul
+          class="search__results"
+          id="search-results"
+          aria-label="Sökresultat"
+        >
+          <li>
+            <form class="search-result" data-stop-id="9192">
+              <span class="search-result__name">Slussen</span>
+              <label class="search-result__walk">
+                Gångtid
+                <input
+                  class="search-result__minutes"
+                  type="number"
+                  name="minutes"
+                  min="1"
+                  max="60"
+                  placeholder="–"
+                  required
+                />
+                min
+              </label>
+              <button class="button-outline" type="submit">Spara</button>
+            </form>
+          </li>
+        </ul>
+      </section>
+
       <p class="status" id="status" role="status" aria-live="polite">
         Tryck på knappen för att ladda data.
       </p>
