@@ -21,7 +21,8 @@ function find(selector: string): HTMLElement {
 
 function findButton(selector: string): HTMLButtonElement {
   const found = document.querySelector(selector);
-  if (!(found instanceof HTMLButtonElement)) throw new Error(`${selector} är inte en knapp`);
+  if (!(found instanceof HTMLButtonElement))
+    throw new Error(`${selector} är inte en knapp`);
   return found;
 }
 
@@ -47,15 +48,16 @@ const state: { items: ListItem[]; skipped: number } = {
 function render(): void {
   renderList(el.list, state.items);
 
-  const skipped = state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
+  const skipped =
+    state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
   el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
-  idle: "Ladda data",
-  loading: "Laddar…",
+  idle: "Uppdatera",
+  loading: "Uppdaterar…",
   success: "Klart!",
   error: "Försök igen",
 };
