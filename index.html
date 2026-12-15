@@ -45,7 +45,7 @@
             data-state="idle"
           >
             <span class="load-button__icon" aria-hidden="true"></span>
-            <span class="load-button__label">Sök</span>
+            <span class="search-button__label">Sök</span>
           </button>
         </form>
 
@@ -81,7 +81,27 @@
           class="search__results"
           id="search-results"
           aria-label="Sökresultat"
-        ></ul>
+        >
+          <li>
+            <form class="search-result" data-stop-id="9192">
+              <span class="search-result__name">Slussen</span>
+              <label class="search-result__walk">
+                Gångtid
+                <input
+                  class="search-result__minutes"
+                  type="number"
+                  name="minutes"
+                  min="1"
+                  max="60"
+                  placeholder="–"
+                  required
+                />
+                min
+              </label>
+              <button class="button-outline" type="submit">Spara</button>
+            </form>
+          </li>
+        </ul>
       </section>
 
       <section class="saved" aria-labelledby="saved-heading">
@@ -168,9 +188,6 @@
           </li>
         </ul>
       </section>
-
-      <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
-      <ul class="events" id="list" aria-label="Lista"></ul>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

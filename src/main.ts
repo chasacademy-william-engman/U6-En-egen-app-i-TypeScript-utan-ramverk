@@ -1,7 +1,8 @@
-import { fetchJson, urlFor } from "./api";
+import { fetchJson, urlFor, SITES_URL } from "./api";
 import { parseList } from "./parse";
-import { renderList } from "./render";
-import type { ListItem } from "./types";
+import { renderList, renderSearchResults } from "./render";
+import { findStops, SEARCH_BUTTON_LABEL } from "./search";
+import type { Stop, ButtonState } from "./types";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -26,34 +27,60 @@ function findButton(selector: string): HTMLButtonElement {
   return found;
 }
 
+function findInput(selector: string): HTMLInputElement {
+  const found = document.querySelector(selector);
+  if (!(found instanceof HTMLInputElement))
+    throw new Error(`${selector} är inte en knapp`);
+  return found;
+}
+
 const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
+  searchButton: findButton("#search-button"),
+  searchlabel: find(".search-button__label"),
+  searchForm: find("#search-form"),
+  searchInput: findInput("#search-bar"),
+  searchLabel: find(".search-button__label"),
+  searchResults: find("#search-results"),
+  searchStatus: find("#search-status"),
   status: find("#status"),
-  list: find("#list"),
+  departures: find(".departures"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: ListItem[]; skipped: number } = {
+const state: { items: Stop[]; skipped: number } = {
   items: [],
   skipped: 0,
+};
+
+const searchState: { allStops: Stop[]; results: Stop[] } = {
+  allStops: [],
+  results: [],
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
 
 // Ritar det som finns i state just nu.
 function render(): void {
-  renderList(el.list, state.items);
+  renderList(el.departures, state.items);
 
   const skipped =
     state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
   el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
 }
 
-type ButtonState = "idle" | "loading" | "success" | "error";
+function renderSearch(): void {
+  renderSearchResults(el.searchResults, searchState.results);
+
+  const count = searchState.results.length;
+  const word = count === 1 ? "hållplats" : "hållplatser";
+
+  el.searchStatus.textContent = `${count} ${word} hittades.`;
+}
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
   idle: "Uppdatera",
@@ -65,21 +92,32 @@ const BUTTON_LABEL: Record<ButtonState, string> = {
 let resetTimer: number | undefined;
 
 // TypeScript säger bara vilket läge knappen är i. style.css bestämmer hur läget ser ut.
-function setButtonState(buttonState: ButtonState): void {
-  el.loadButton.dataset.state = buttonState;
-  el.loadLabel.textContent = BUTTON_LABEL[buttonState];
-  el.loadButton.disabled = buttonState === "loading";
+function setButtonState(
+  button: HTMLButtonElement,
+  label: HTMLSpanElement,
+  labels: Record<ButtonState, string>,
+  buttonState: ButtonState,
+): void {
+  button.dataset.state = buttonState;
+  label.textContent = labels[buttonState];
+  button.disabled = buttonState === "loading";
 
   // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
   window.clearTimeout(resetTimer);
   if (buttonState === "success") {
-    resetTimer = window.setTimeout(() => setButtonState("idle"), 1500);
+    resetTimer = window.setTimeout(
+      () => setButtonState(button, label, labels, "idle"),
+      1500,
+    );
   }
 }
 
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function load(): Promise<void> {
-  setButtonState("loading");
+  const loadButton = el.loadButton;
+  const loadLabel = el.loadLabel;
+
+  setButtonState(loadButton, loadLabel, BUTTON_LABEL, "loading");
 
   try {
     const data = await fetchJson(url, latency); // utifrån: unknown
@@ -88,15 +126,44 @@ async function load(): Promise<void> {
     state.skipped = parsed.skipped;
 
     render();
-    setButtonState("success");
+    setButtonState(loadButton, loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
     // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
-    setButtonState("error");
+    setButtonState(loadButton, loadLabel, BUTTON_LABEL, "error");
     el.status.textContent = `Kunde inte ladda data (${message}).`;
+  }
+}
+
+async function search(): Promise<void> {
+  const searchButton = el.searchButton;
+  const searchLabel = el.searchLabel;
+  const query = el.searchInput.value;
+
+  setButtonState(searchButton, searchLabel, SEARCH_BUTTON_LABEL, "loading");
+
+  try {
+    if (searchState.allStops.length === 0) {
+      const data = await fetchJson(SITES_URL, latency);
+      const parsed = parseList(data);
+      searchState.allStops = parsed.items;
+    }
+
+    searchState.results = findStops(searchState.allStops, query);
+    renderSearch();
+    setButtonState(searchButton, searchLabel, SEARCH_BUTTON_LABEL, "idle");
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setButtonState(searchButton, searchLabel, SEARCH_BUTTON_LABEL, "error");
+    el.searchStatus.textContent = `Kunde inte hämta hållplatser (${message}).`;
   }
 }
 
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+el.searchButton.addEventListener("click", () => void search());
+el.searchForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void search();
+});

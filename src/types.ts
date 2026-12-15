@@ -24,13 +24,17 @@
 // och byt sedan ut exemplet mot dina egna typer.
 
 // En rad i listan.
-export type ListItem = {
+export type Stop = {
   id: number;
-  title: string;
+  name: string;
 };
 
 // Det gränsen lämnar tillbaka: raderna som gick att använda, och hur många som inte gick.
-export type ParsedList = {
-  items: ListItem[];
+export type ParsedList<T> = {
+  items: T[];
   skipped: number;
 };
+
+export type Verdict = "hinner" | "spring" | "missar";
+
+export type ButtonState = "idle" | "loading" | "success" | "error";

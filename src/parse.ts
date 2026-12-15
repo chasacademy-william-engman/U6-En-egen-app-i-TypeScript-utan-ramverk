@@ -14,7 +14,7 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { ListItem, ParsedList } from "./types";
+import type { Stop, ParsedList } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -25,22 +25,22 @@ import type { ListItem, ParsedList } from "./types";
 //   - Saknas hela listan kastas ett fel, och appen visar felläget.
 //   - Är en enda rad trasig hoppas den över, och resten visas.
 
-export function parseList(data: unknown): ParsedList {
+export function parseList(data: unknown): ParsedList<Stop> {
   if (typeof data !== "object" || data === null) {
     throw new Error("datan är inte ett objekt");
   }
-  if (!("events" in data) || !Array.isArray(data.events)) {
-    throw new Error("datan innehåller ingen lista med evenemang");
+  if (!Array.isArray(data)) {
+    throw new Error("datan är inte en lista med hållplatser");
   }
 
   // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
-  const rawItems: unknown[] = data.events;
+  const rawItems: unknown[] = data;
 
-  const items: ListItem[] = [];
+  const items: Stop[] = [];
   let skipped = 0;
 
   for (const raw of rawItems) {
-    const item = parseItem(raw);
+    const item = parseStop(raw);
     if (item === null) {
       skipped += 1;
     } else {
@@ -52,11 +52,11 @@ export function parseList(data: unknown): ParsedList {
 }
 
 // Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
-function parseItem(raw: unknown): ListItem | null {
+function parseStop(raw: unknown): Stop | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("id" in raw) || typeof raw.id !== "number") return null;
-  if (!("title" in raw) || typeof raw.title !== "string") return null;
+  if (!("name" in raw) || typeof raw.name !== "string") return null;
 
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
-  return { id: raw.id, title: raw.title };
+  return { id: raw.id, name: raw.name };
 }

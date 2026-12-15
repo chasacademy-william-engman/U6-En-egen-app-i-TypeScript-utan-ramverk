@@ -1,4 +1,5 @@
 // Hämtar data utifrån. Filen vet inte vad datan innehåller, och lovar därför ingenting om den.
+export const SITES_URL = "https://transport.integration.sl.se/v1/sites";
 
 // Väljer adress utifrån ?source= i adressfältet.
 export function urlFor(source: string | null, site: string): string {
@@ -24,7 +25,10 @@ function wait(ms: number): Promise<void> {
 
 // Svaret är unknown. TypeScript kan inte veta vad som kommer över nätet.
 // Det är din kod som ska kontrollera svaret innan resten av appen använder det.
-export async function fetchJson(url: string, latency: number): Promise<unknown> {
+export async function fetchJson(
+  url: string,
+  latency: number,
+): Promise<unknown> {
   await wait(latency);
 
   const response = await fetch(url);
