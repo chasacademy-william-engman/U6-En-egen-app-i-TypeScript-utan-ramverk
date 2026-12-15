@@ -1,0 +1,13 @@
+{
+  "events": [
+    {"id": 1, "title": "Yoga för stela ryggar", "category": "Sport", "start": "2027-01-11T07:00", "end": "2027-01-11T08:30", "place": "Yogastudion Odenplan", "price": 150, "soldOut": false},
+    {"id": "2", "title": "Föreläsning: Stockholm under 1800-talet", "category": "Kultur", "start": "2027-01-11T18:00", "end": "2027-01-11T20:00", "place": "Stadsmuseet", "price": 0, "soldOut": false},
+    {"id": 3, "title": "Jazzkväll med husbandet", "category": "Musik", "start": "2027-01-11T20:00", "end": "2027-01-11T22:30", "place": "Fasching", "price": "180 kr", "soldOut": false},
+    {"id": 4, "title": "Smaka på vintern – matmarknad", "category": "Marknad", "start": "2027-01-12T11:00", "end": null, "place": "Hötorgshallen", "price": 0, "soldOut": false},
+    {"id": 5, "title": "Lunchkonsert: Bach på orgel", "category": "Musik", "start": "i morgon vid lunch", "end": null, "place": "Storkyrkan", "price": 0, "soldOut": false},
+    {"id": 6, "category": "Sport", "start": "2027-01-12T18:00", "end": "2027-01-12T19:30", "place": "Djurgårdsbron", "price": 0, "soldOut": false},
+    {"id": 7, "title": "Utställning: Ljus och skugga", "category": "Kultur", "start": "2027-01-13T12:00", "end": null, "place": "Fotografiska", "price": 195, "soldOut": "nej"},
+    null,
+    {"id": 9, "title": "Vinprovning: viner från Portugal", "category": "Mat", "start": "2027-01-13T18:30", "end": "2027-01-13T20:30", "place": "Söders vinbar", "price": 395, "soldOut": false}
+  ]
+}

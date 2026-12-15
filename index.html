@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>U06 – startrepo</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <div>
+          <h1 class="app__title">Din app</h1>
+          <p class="app__subtitle">Startrepo för u06. Byt namn, text och innehåll.</p>
+        </div>
+        <button class="load-button" id="load-button" type="button" data-state="idle">
+          <span class="load-button__icon" aria-hidden="true"></span>
+          <span class="load-button__label">Ladda data</span>
+        </button>
+      </header>
+
+      <p class="status" id="status" role="status" aria-live="polite">Tryck på knappen för att ladda data.</p>
+
+      <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
+      <ul class="events" id="list" aria-label="Lista"></ul>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
