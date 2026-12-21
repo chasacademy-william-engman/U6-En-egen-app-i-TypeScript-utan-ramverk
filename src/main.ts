@@ -22,7 +22,7 @@ import "./style.css";
 // Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
 // Avgångar från en hållplats.
 // ?source=broken: hämtar en fil som inte finns.
-// source=trasig: hämtar trasig data.
+// ?source=trasig: hämtar trasig data.
 const params = new URLSearchParams(location.search);
 const source = params.get("source");
 const latency = Number(params.get("latency") ?? 800);
