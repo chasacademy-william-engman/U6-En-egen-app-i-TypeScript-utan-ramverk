@@ -5,6 +5,7 @@ import {
   renderSavedList,
   renderDepartures,
   renderDeparturesHeader,
+  renderMessage,
 } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
 import type {
@@ -15,11 +16,9 @@ import type {
   ButtonState,
 } from "./types";
 import { writeSaved, readSaved, removeSaved } from "./storage";
-import { getVerdict } from "./verdict";
+import { getVerdict, upcoming } from "./verdict";
 import "./style.css";
 
-// Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
-// Vilken hållplats, när källan är sl: ?site=1002
 // Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
 const params = new URLSearchParams(location.search);
 const source = params.get("source");
@@ -43,7 +42,7 @@ function findButton(selector: string): HTMLButtonElement {
 function findInput(selector: string): HTMLInputElement {
   const found = document.querySelector(selector);
   if (!(found instanceof HTMLInputElement))
-    throw new Error(`${selector} är inte en knapp`);
+    throw new Error(`${selector} är inte ett inmatningsfält`);
   return found;
 }
 
@@ -51,7 +50,6 @@ const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
   searchButton: findButton("#search-button"),
-  searchlabel: find(".search-button__label"),
   searchForm: find("#search-form"),
   searchInput: findInput("#search-bar"),
   searchLabel: find(".search-button__label"),
@@ -97,7 +95,7 @@ function renderSearch(): void {
   const count = searchState.results.length;
   const word = count === 1 ? "hållplats" : "hållplatser";
 
-  el.searchStatus.textContent = `${count} ${word} hittades.`;
+  el.searchStatus.textContent = count === 0 ? "" : `${count} ${word} hittades.`;
 }
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
@@ -129,6 +127,23 @@ function setButtonState(
   }
 }
 
+// Tar bort avgångarna för den förra hållplatsen, så att inget gammalt syns medan nya laddas.
+function clearDepartures(): void {
+  state.departures = [];
+  renderDepartures(el.departures, []);
+  el.status.textContent = "";
+
+  const stop = state.saved.find((s) => s.id === state.selectedId);
+  renderDeparturesHeader(
+    el.departuresHeading,
+    el.departuresMeta,
+    stop,
+    new Date(),
+  );
+}
+
+const MAX_DEPARTURES = 40;
+
 // Räknar ut omdömet för varje avgång och ritar listan med rubrik och klocka.
 function renderDepartureList(): void {
   const stop = state.saved.find((s) => s.id === state.selectedId);
@@ -137,19 +152,38 @@ function renderDepartureList(): void {
   const views: DepartureView[] =
     stop === undefined
       ? []
-      : state.departures.map((departure) => ({
+      : upcoming(state.departures, now, MAX_DEPARTURES).map((departure) => ({
           ...departure,
           verdict: getVerdict(departure, stop.walkMinutes, now),
         }));
 
   renderDeparturesHeader(el.departuresHeading, el.departuresMeta, stop, now);
   renderDepartures(el.departures, views);
+  el.status.textContent =
+    views.length === 0 ? "" : `Visar ${views.length} avgångar.`;
+
+  // Tomläget, eller ta bort laddarrutan när det finns avgångar.
+  if (stop !== undefined && views.length === 0) {
+    renderMessage(el.departuresMessage, {
+      kind: "empty",
+      title: "Inga avgångar just nu",
+      text: `Det går inga avgångar från ${stop.name} den närmaste tiden.`,
+    });
+  } else {
+    renderMessage(el.departuresMessage, null);
+  }
 }
 
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function showDepartures(): Promise<void> {
   const id = state.selectedId; // vilken hållplats den här hämtningen gäller
   if (id === null) return;
+
+  renderMessage(el.departuresMessage, {
+    kind: "loading",
+    title: "Laddar",
+    text: "Hämtar avgångar …",
+  });
 
   setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "loading");
 
@@ -164,17 +198,20 @@ async function showDepartures(): Promise<void> {
 
     renderDepartureList();
 
-    const skipped =
-      state.skipped > 0 ? ` ${state.skipped} kunde inte visas.` : "";
-    el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
-
     setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
     if (state.selectedId !== id) return;
 
+    // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
+
     setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "error");
-    el.status.textContent = `Kunde inte hämta avgångar (${message}).`;
+    renderMessage(el.departuresMessage, {
+      kind: "error",
+      title: "Något gick fel",
+      text: `Kunde inte hämta avgångar (${message}). Kontrollera nätet och försök igen.`,
+    });
+    el.status.textContent = "";
   }
 }
 
@@ -202,7 +239,6 @@ async function search(): Promise<void> {
   }
 }
 
-// ---------- 4. Storage Handler ----------
 function pickStop(id: number): void {
   if (id === state.selectedId) return;
 
@@ -213,6 +249,7 @@ function pickStop(id: number): void {
     state.selectedId,
     el.savedStopStatus,
   );
+  clearDepartures();
   void showDepartures(); // senare: hämta avgångar för den valda
 }
 
@@ -224,10 +261,19 @@ function saveStop(form: HTMLFormElement): void {
   if (stop === undefined || !Number.isInteger(walkMinutes) || walkMinutes < 1)
     return;
 
+  // Redan sparad med samma gångtid: bara välj den. pickStop gör inget om den redan är vald.
+  const existing = state.saved.find((s) => s.id === id);
+  if (existing !== undefined && existing.walkMinutes === walkMinutes) {
+    pickStop(id);
+    return;
+  }
+
   const saved: SavedStop = { ...stop, walkMinutes };
 
   state.saved = [...state.saved.filter((stop) => stop.id !== id), saved];
   writeSaved(state.saved);
+
+  const wasSelected = state.selectedId === id;
 
   state.selectedId = id;
   renderSavedList(
@@ -237,7 +283,14 @@ function saveStop(form: HTMLFormElement): void {
     el.savedStopStatus,
   );
   renderSearch();
-  // void showDepartures();
+
+  if (wasSelected) {
+    // Bara gångtiden ändrades: räkna om omdömena, inget nytt anrop till SL.
+    renderDepartureList();
+  } else {
+    clearDepartures();
+    void showDepartures();
+  }
 }
 
 function removeStop(id: number): void {
@@ -246,6 +299,9 @@ function removeStop(id: number): void {
   // Var den borttagna vald? Välj då den första som är kvar, eller ingen.
   if (state.selectedId === id) {
     state.selectedId = state.saved[0]?.id ?? null;
+    clearDepartures();
+    renderMessage(el.departuresMessage, null);
+    void showDepartures();
   }
 
   renderSavedList(
@@ -260,7 +316,6 @@ function removeStop(id: number): void {
 // ---------- 5. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void showDepartures());
-el.searchButton.addEventListener("click", () => void search());
 el.searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
   void search();
@@ -283,6 +338,11 @@ el.savedList.addEventListener("click", (event) => {
   if (button.dataset.action === "pick") pickStop(id);
   if (button.dataset.action === "remove") removeStop(id);
 });
+el.departuresMessage.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest("button");
+  if (button?.dataset.action === "retry") void showDepartures();
+});
 
 // ---------- 6. Start ----------
 
@@ -293,4 +353,3 @@ renderSavedList(
   el.savedStopStatus,
 );
 void showDepartures();
-renderSearch();

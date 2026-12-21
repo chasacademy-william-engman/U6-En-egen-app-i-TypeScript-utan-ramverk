@@ -3,7 +3,7 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Stop, SavedStop, DepartureView, Verdict } from "./types";
+import type { Stop, SavedStop, DepartureView, Verdict, Message } from "./types";
 
 function stopToElement(
   stop: Stop,
@@ -208,4 +208,55 @@ export function renderDeparturesHeader(
     stop === undefined
       ? ""
       : `Klockan ${formatTime(now)} · ${stop.walkMinutes} min gång`;
+}
+
+// ---------- Meddelanden ----------
+
+// Ritar en ruta för laddar, fel, tomt eller varning. null tömmer platsen.
+export function renderMessage(
+  slot: HTMLElement,
+  message: Message | null,
+): void {
+  if (message === null) {
+    slot.replaceChildren();
+    return;
+  }
+
+  const box = document.createElement("div");
+  box.className = "message";
+  box.dataset.kind = message.kind;
+  // Fel läses upp direkt av skärmläsare, resten när det passar.
+  box.setAttribute("role", message.kind === "error" ? "alert" : "status");
+
+  if (message.kind === "loading") {
+    const spinner = document.createElement("span");
+    spinner.className = "message__spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    box.append(spinner);
+  }
+
+  const body = document.createElement("div");
+  body.className = "message__body";
+
+  const title = document.createElement("p");
+  title.className = "message__title";
+  title.textContent = message.title;
+
+  const text = document.createElement("p");
+  text.className = "message__text";
+  text.textContent = message.text;
+
+  body.append(title, text);
+  box.append(body);
+
+  if (message.kind === "error") {
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "load-button";
+    retry.dataset.action = "retry";
+    retry.textContent = "Försök igen";
+    box.append(retry);
+  }
+
+  slot.replaceChildren(box);
 }

@@ -60,29 +60,7 @@
           class="search__results"
           id="search-results"
           aria-label="Sökresultat"
-        >
-          <li>
-            <form class="search-result" data-stop-id="9192">
-              <span class="search-result__name">Slussen</span>
-              <label class="search-result__walk">
-                Gångtid
-                <input
-                  class="search-result__minutes"
-                  type="number"
-                  name="minutes"
-                  min="1"
-                  max="60"
-                  placeholder="–"
-                  required
-                />
-                min
-              </label>
-              <button class="button-outline" id="save-stop-btn" type="submit">
-                Spara
-              </button>
-            </form>
-          </li>
-        </ul>
+        ></ul>
       </section>
 
       <section class="saved" aria-labelledby="saved-heading">
@@ -126,13 +104,11 @@
       <section class="departures" aria-labelledby="departures-heading">
         <div class="departures__header">
           <h2 id="departures-heading">Avgångar från Slussen</h2>
-          <span class="departures__meta" id="departures-meta"
-            >Klockan 14:26 · 5 min gång</span
-          >
+          <span class="departures__meta" id="departures-meta"></span>
         </div>
 
         <p class="status" id="status" role="status" aria-live="polite">
-          Visar 6 avgångar.
+          Avgångar.
         </p>
 
         <!-- render.ts ritar ett <li> per avgång. Så här ser de olika varianterna ut: -->

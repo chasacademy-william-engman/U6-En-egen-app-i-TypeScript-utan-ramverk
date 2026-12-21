@@ -57,3 +57,11 @@ export type Departure = {
 export type DepartureView = Departure & {
   verdict: Verdict | null;
 };
+
+export type MessageKind = "loading" | "error" | "empty" | "warning";
+
+export type Message = {
+  kind: MessageKind;
+  title: string;
+  text: string;
+};
