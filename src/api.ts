@@ -2,7 +2,7 @@
 const SL_URL = "https://transport.integration.sl.se/v1";
 export const SITES_URL = "/data/sites.json";
 
-// Avgångar från en hållplats. ?source=broken hämtar en fil som inte finns, för att testa felläget.
+// Avgångar från en hållplats. ?source=broken: hämtar en fil som inte finns och ?source=trasig: hämtar trasig data för att testa fellägena.
 export function departuresUrl(siteId: number, source: string | null): string {
   switch (source) {
     case "trasig":
