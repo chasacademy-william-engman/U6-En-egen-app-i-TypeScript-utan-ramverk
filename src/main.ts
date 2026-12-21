@@ -60,7 +60,7 @@ const el = {
   savedList: find("#saved-list"),
   savedStopStatus: find("#saved-stops-status"),
   status: find("#status"),
-  departures: find(".departures"),
+  departures: find("#list"),
   departuresMessage: find("#departures-message"),
   departuresHeading: find("#departures-heading"),
   departuresMeta: find("#departures-meta"),
