@@ -1,8 +1,3 @@
-// Gör om appens typer till element på sidan. Inget här hämtar, kontrollerar eller bestämmer. Det ritar bara.
-//
-// Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
-// för gränsen har redan lovat det.
-
 import type { Stop, SavedStop, DepartureView, Verdict, Message } from "./types";
 
 function stopToElement(

@@ -7,7 +7,7 @@ import {
   renderDeparturesHeader,
   renderMessage,
 } from "./render";
-import { findStops, SEARCH_BUTTON_LABEL } from "./search";
+import { findStops } from "./search";
 import type {
   Stop,
   SavedStop,
@@ -219,6 +219,13 @@ async function showDepartures(): Promise<void> {
     el.status.textContent = "";
   }
 }
+
+export const SEARCH_BUTTON_LABEL: Record<ButtonState, string> = {
+  idle: "Sök",
+  loading: "Söker",
+  success: "Klart!",
+  error: "Försök igen",
+};
 
 async function search(): Promise<void> {
   const searchButton = el.searchButton;
