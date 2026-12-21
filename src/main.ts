@@ -181,7 +181,16 @@ function renderDepartureList(): void {
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function showDepartures(): Promise<void> {
   const id = state.selectedId; // vilken hållplats den här hämtningen gäller
-  if (id === null) return;
+  if (id === null) {
+    // Ingen hållplats vald: töm listan och säg vad man kan göra.
+    clearDepartures();
+    renderMessage(el.departuresMessage, {
+      kind: "empty",
+      title: "Ingen hållplats vald",
+      text: "Sök upp och spara en hållplats för att se dess avgångar.",
+    });
+    return;
+  }
 
   renderMessage(el.departuresMessage, {
     kind: "loading",

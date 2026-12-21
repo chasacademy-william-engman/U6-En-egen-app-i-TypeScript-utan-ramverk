@@ -5,6 +5,9 @@ export const SITES_URL = "/data/sites.json";
 // Avgångar från en hållplats. ?source=broken hämtar en fil som inte finns, för att testa felläget.
 export function departuresUrl(siteId: number, source: string | null): string {
   switch (source) {
+    case "trasig":
+      // Tre hela avgångar och fyra trasiga, för att testa gränsen.
+      return "/data/departures-trasig.json";
     case "broken":
       return "/data/finns-inte.json";
     default:

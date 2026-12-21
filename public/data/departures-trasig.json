@@ -1,0 +1,43 @@
+{
+  "departures": [
+    {
+      "destination": "Skarpnäck",
+      "state": "EXPECTED",
+      "scheduled": "2030-01-01T08:10:00",
+      "expected": "2030-01-01T08:10:00",
+      "line": { "designation": "17" }
+    },
+    {
+      "destination": "Farsta strand",
+      "state": "EXPECTED",
+      "scheduled": "2030-01-01T08:12:00",
+      "expected": "2030-01-01T08:15:00",
+      "line": { "designation": "18" }
+    },
+    {
+      "destination": "Sofia",
+      "state": "CANCELLED",
+      "scheduled": "2030-01-01T08:14:00",
+      "line": { "designation": "2" }
+    },
+    {
+      "state": "EXPECTED",
+      "scheduled": "2030-01-01T08:16:00",
+      "line": { "designation": "53" }
+    },
+    {
+      "destination": "Hagsätra",
+      "state": "EXPECTED",
+      "scheduled": "inte en tid",
+      "line": { "designation": "19" }
+    },
+    {
+      "destination": "Danvikshem",
+      "state": "EXPECTED",
+      "scheduled": "2030-01-01T08:20:00",
+      "line": "71"
+    },
+    "inte ens ett objekt"
+  ],
+  "stop_deviations": []
+}
