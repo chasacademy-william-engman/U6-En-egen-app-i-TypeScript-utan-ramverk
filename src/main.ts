@@ -69,7 +69,6 @@ const el = {
 // ---------- 2. state – allt appen vet just nu ----------
 
 // state innehåller bara appens egna typer, aldrig unknown.
-// Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
 const savedResult = parseSavedStops(readSaved());
 const savedStops = savedResult.items;
 
@@ -220,7 +219,7 @@ async function showDepartures(): Promise<void> {
   }
 }
 
-export const SEARCH_BUTTON_LABEL: Record<ButtonState, string> = {
+const SEARCH_BUTTON_LABEL: Record<ButtonState, string> = {
   idle: "Sök",
   loading: "Söker",
   success: "Klart!",

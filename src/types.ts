@@ -2,7 +2,7 @@ export type Verdict = "hinner" | "spring" | "missar";
 
 export type ButtonState = "idle" | "loading" | "success" | "error";
 
-// En rad i listan.
+// En hållplats från SL.
 export type Stop = {
   id: number;
   name: string;
