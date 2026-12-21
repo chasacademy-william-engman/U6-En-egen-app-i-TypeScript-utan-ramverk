@@ -1,5 +1,6 @@
 // Hämtar data utifrån. Filen vet inte vad datan innehåller, och lovar därför ingenting om den.
 const SL_URL = "https://transport.integration.sl.se/v1";
+const DATA_URL = `${import.meta.env.BASE_URL}data`;
 export const SITES_URL = "/data/sites.json";
 
 // Avgångar från en hållplats. ?source=broken: hämtar en fil som inte finns och ?source=trasig: hämtar trasig data för att testa fellägena.
@@ -7,9 +8,9 @@ export function departuresUrl(siteId: number, source: string | null): string {
   switch (source) {
     case "trasig":
       // Tre hela avgångar och fyra trasiga, för att testa gränsen.
-      return "/data/departures-trasig.json";
+      return `${DATA_URL}/departures-trasig.json`;
     case "broken":
-      return "/data/finns-inte.json";
+      return `${DATA_URL}/finns-inte.json`;
     default:
       return `${SL_URL}/sites/${siteId}/departures`;
   }
