@@ -4,13 +4,13 @@ const KEY = "hinner-jag:stops";
 
 export function readSaved(): unknown {
   const text = localStorage.getItem(KEY);
-  if (text === null) return null;
+  if (text === null || text.trim() === "") return null;
 
   try {
     const data: unknown = JSON.parse(text);
     return data;
   } catch {
-    return null;
+    return text;
   }
 }
 

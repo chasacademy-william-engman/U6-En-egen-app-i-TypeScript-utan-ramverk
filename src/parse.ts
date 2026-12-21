@@ -63,8 +63,8 @@ export function parseStops(data: unknown): ParsedList<Stop> {
 }
 
 export function parseSavedStops(data: unknown): ParsedList<SavedStop> {
-  // Nothing saved yet is normal: start with an empty list.
-  return parseList(data, parseSavedStop) ?? { items: [], skipped: 0 };
+  if (data === null) return { items: [], skipped: 0 }; // inget sparat än
+  return parseList(data, parseSavedStop) ?? { items: [], skipped: 1 }; // inte en lista
 }
 
 /* Type Guards */

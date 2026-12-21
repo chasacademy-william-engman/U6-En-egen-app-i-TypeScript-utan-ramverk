@@ -27,8 +27,9 @@ const latency = Number(params.get("latency") ?? 800);
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
 
 function find(selector: string): HTMLElement {
-  const found = document.querySelector<HTMLElement>(selector);
-  if (!found) throw new Error(`Hittar inte ${selector} i index.html`);
+  const found = document.querySelector(selector);
+  if (!(found instanceof HTMLElement))
+    throw new Error(`Hittar inte ${selector} i index.html`);
   return found;
 }
 
@@ -54,6 +55,7 @@ const el = {
   searchInput: findInput("#search-bar"),
   searchLabel: find(".search-button__label"),
   searchResults: find("#search-results"),
+  savedMessage: find("#saved-message"),
   searchStatus: find("#search-status"),
   savedList: find("#saved-list"),
   savedStopStatus: find("#saved-stops-status"),
@@ -68,7 +70,8 @@ const el = {
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const savedStops = parseSavedStops(readSaved()).items;
+const savedResult = parseSavedStops(readSaved());
+const savedStops = savedResult.items;
 
 const state: {
   departures: Departure[];
@@ -159,8 +162,10 @@ function renderDepartureList(): void {
 
   renderDeparturesHeader(el.departuresHeading, el.departuresMeta, stop, now);
   renderDepartures(el.departures, views);
+  const skipped =
+    state.skipped > 0 ? ` ${state.skipped} avgångar kunde inte läsas.` : "";
   el.status.textContent =
-    views.length === 0 ? "" : `Visar ${views.length} avgångar.`;
+    views.length === 0 ? "" : `Visar ${views.length} avgångar.${skipped}`;
 
   // Tomläget, eller ta bort laddarrutan när det finns avgångar.
   if (stop !== undefined && views.length === 0) {
@@ -273,6 +278,8 @@ function saveStop(form: HTMLFormElement): void {
   state.saved = [...state.saved.filter((stop) => stop.id !== id), saved];
   writeSaved(state.saved);
 
+  renderMessage(el.savedMessage, null); // varningen för hållplatser försvinner
+
   const wasSelected = state.selectedId === id;
 
   state.selectedId = id;
@@ -295,6 +302,7 @@ function saveStop(form: HTMLFormElement): void {
 
 function removeStop(id: number): void {
   state.saved = removeSaved(state.saved, id);
+  renderMessage(el.savedMessage, null); // varningen för hållplatser försvinner
 
   // Var den borttagna vald? Välj då den första som är kvar, eller ingen.
   if (state.selectedId === id) {
@@ -345,6 +353,15 @@ el.departuresMessage.addEventListener("click", (event) => {
 });
 
 // ---------- 6. Start ----------
+
+if (savedResult.skipped > 0) {
+  writeSaved(savedStops); // spara bara det som gick att läsa
+  renderMessage(el.savedMessage, {
+    kind: "warning",
+    title: "Sparad data kunde inte läsas",
+    text: "Några sparade hållplatser såg konstiga ut och har tagits bort.",
+  });
+}
 
 renderSavedList(
   el.savedList,

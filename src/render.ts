@@ -199,7 +199,7 @@ export function renderDepartures(
 export function renderDeparturesHeader(
   heading: HTMLElement,
   meta: HTMLElement,
-  stop: SavedStop | undefined,
+  stop: Pick<SavedStop, "name" | "walkMinutes"> | undefined,
   now: Date,
 ): void {
   heading.textContent =
