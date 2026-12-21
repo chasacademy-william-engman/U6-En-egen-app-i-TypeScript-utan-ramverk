@@ -3,7 +3,7 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Stop, SavedStop, Departure } from "./types";
+import type { Stop, SavedStop, DepartureView, Verdict } from "./types";
 
 function stopToElement(
   stop: Stop,
@@ -126,17 +126,23 @@ function struck(date: Date): HTMLElement {
   return s;
 }
 
+// Texten för varje omdöme.
+const VERDICT_LABEL: Record<Verdict, string> = {
+  hinner: "Hinner",
+  spring: "Spring",
+  missar: "Missar",
+};
+
 function departureToElement(
-  departure: Departure,
+  departure: DepartureView,
   index: number,
 ): HTMLLIElement {
-  const { status } = departure;
+  const { status, verdict } = departure;
 
   const li = document.createElement("li");
   li.className = "departure";
   li.style.setProperty("--i", String(index)); // glider in en i taget
-  // Tillfälligt: alla får "hinner" tills Hinner/Spring/Missar räknas ut.
-  li.dataset.verdict = status.kind === "cancelled" ? "installd" : "hinner";
+  li.dataset.verdict = verdict ?? "installd";
 
   const line = document.createElement("span");
   line.className = "departure__line";
@@ -152,13 +158,9 @@ function departureToElement(
   const time = document.createElement("p");
   time.className = "departure__time";
 
-  const verdict = document.createElement("span");
-  verdict.className = "departure__verdict";
-
   switch (status.kind) {
     case "onTime":
       time.append(formatTime(status.time));
-      verdict.textContent = "Hinner";
       break;
     case "delayed": {
       const newTime = document.createElement("strong");
@@ -169,25 +171,41 @@ function departureToElement(
         newTime,
         ` · försenad ${status.delayMinutes} min`,
       );
-      verdict.textContent = "Hinner";
       break;
     }
     case "cancelled":
       time.append(struck(status.scheduled), " · avgången är inställd");
-      verdict.textContent = "Inställd";
       break;
     default:
       assertNever(status);
   }
 
+  const label = document.createElement("span");
+  label.className = "departure__verdict";
+  label.textContent = verdict === null ? "Inställd" : VERDICT_LABEL[verdict];
+
   body.append(destination, time);
-  li.append(line, body, verdict);
+  li.append(line, body, label);
   return li;
 }
 
 export function renderDepartures(
   listEl: HTMLElement,
-  departures: Departure[],
+  departures: DepartureView[],
 ): void {
   listEl.replaceChildren(...departures.map(departureToElement));
+}
+
+export function renderDeparturesHeader(
+  heading: HTMLElement,
+  meta: HTMLElement,
+  stop: SavedStop | undefined,
+  now: Date,
+): void {
+  heading.textContent =
+    stop === undefined ? "Avgångar" : `Avgångar från ${stop.name}`;
+  meta.textContent =
+    stop === undefined
+      ? ""
+      : `Klockan ${formatTime(now)} · ${stop.walkMinutes} min gång`;
 }

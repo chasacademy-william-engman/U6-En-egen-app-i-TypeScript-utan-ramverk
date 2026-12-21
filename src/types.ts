@@ -23,6 +23,10 @@
 // Det tar bara med id och titel. Följ ListItem genom parse.ts, main.ts och render.ts,
 // och byt sedan ut exemplet mot dina egna typer.
 
+export type Verdict = "hinner" | "spring" | "missar";
+
+export type ButtonState = "idle" | "loading" | "success" | "error";
+
 // En rad i listan.
 export type Stop = {
   id: number;
@@ -50,6 +54,6 @@ export type Departure = {
   status: DepartureStatus;
 };
 
-export type Verdict = "hinner" | "spring" | "missar";
-
-export type ButtonState = "idle" | "loading" | "success" | "error";
+export type DepartureView = Departure & {
+  verdict: Verdict | null;
+};

@@ -4,10 +4,18 @@ import {
   renderSearchResults,
   renderSavedList,
   renderDepartures,
+  renderDeparturesHeader,
 } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
-import type { Stop, SavedStop, ButtonState, Departure } from "./types";
+import type {
+  Stop,
+  SavedStop,
+  Departure,
+  DepartureView,
+  ButtonState,
+} from "./types";
 import { writeSaved, readSaved, removeSaved } from "./storage";
+import { getVerdict } from "./verdict";
 import "./style.css";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
@@ -54,6 +62,8 @@ const el = {
   status: find("#status"),
   departures: find(".departures"),
   departuresMessage: find("#departures-message"),
+  departuresHeading: find("#departures-heading"),
+  departuresMeta: find("#departures-meta"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -119,20 +129,40 @@ function setButtonState(
   }
 }
 
+// Räknar ut omdömet för varje avgång och ritar listan med rubrik och klocka.
+function renderDepartureList(): void {
+  const stop = state.saved.find((s) => s.id === state.selectedId);
+  const now = new Date();
+
+  const views: DepartureView[] =
+    stop === undefined
+      ? []
+      : state.departures.map((departure) => ({
+          ...departure,
+          verdict: getVerdict(departure, stop.walkMinutes, now),
+        }));
+
+  renderDeparturesHeader(el.departuresHeading, el.departuresMeta, stop, now);
+  renderDepartures(el.departures, views);
+}
+
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
 async function showDepartures(): Promise<void> {
-  if (state.selectedId === null) return; // ingen hållplats vald
+  const id = state.selectedId; // vilken hållplats den här hämtningen gäller
+  if (id === null) return;
 
   setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "loading");
 
   try {
-    const url = departuresUrl(state.selectedId, source);
-    const data = await fetchJson(url, latency);
+    const data = await fetchJson(departuresUrl(id, source), latency);
+
+    if (state.selectedId !== id) return;
+
     const parsed = parseDepartures(data);
     state.departures = parsed.items;
     state.skipped = parsed.skipped;
 
-    renderDepartures(el.departures, state.departures);
+    renderDepartureList();
 
     const skipped =
       state.skipped > 0 ? ` ${state.skipped} kunde inte visas.` : "";
@@ -140,6 +170,8 @@ async function showDepartures(): Promise<void> {
 
     setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
+    if (state.selectedId !== id) return;
+
     const message = error instanceof Error ? error.message : String(error);
     setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "error");
     el.status.textContent = `Kunde inte hämta avgångar (${message}).`;
@@ -172,6 +204,8 @@ async function search(): Promise<void> {
 
 // ---------- 4. Storage Handler ----------
 function pickStop(id: number): void {
+  if (id === state.selectedId) return;
+
   state.selectedId = id;
   renderSavedList(
     el.savedList,
