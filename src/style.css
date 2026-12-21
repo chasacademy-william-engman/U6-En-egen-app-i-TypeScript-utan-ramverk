@@ -431,6 +431,64 @@ button {
   }
 }
 
+/* ---------- Messages: loading, error, empty, warning ---------- */
+/* data-kind="loading | error | empty | warning" picks the look. */
+
+.message {
+  --tone: var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--hairline);
+  border-left: 4px solid var(--tone);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.message__body {
+  flex: 1;
+}
+
+.message__title {
+  font-weight: 700;
+}
+
+.message__text {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.message[data-kind="loading"] {
+  --tone: var(--accent);
+}
+
+.message[data-kind="error"] {
+  --tone: var(--cancelled-edge);
+  background: var(--cancelled-bg);
+}
+
+.message[data-kind="warning"] {
+  --tone: var(--run-edge);
+  background: var(--run-bg);
+}
+
+.message[data-kind="empty"] {
+  border-style: dashed;
+  border-left-width: 1px;
+}
+
+/* A spinning ring while loading. */
+.message__spinner {
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
 /* ---------- Animations ---------- */
 
 @keyframes spin {

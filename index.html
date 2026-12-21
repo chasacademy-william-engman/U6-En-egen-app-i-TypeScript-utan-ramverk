@@ -136,45 +136,8 @@
         </p>
 
         <!-- render.ts ritar ett <li> per avgång. Så här ser de olika varianterna ut: -->
-        <ul class="departures__list" id="list" aria-label="Avgångar">
-          <li class="departure" data-verdict="missar">
-            <span class="departure__line">19</span>
-            <div class="departure__body">
-              <p class="departure__destination">Hagsätra</p>
-              <p class="departure__time">14:29 · om 3 min</p>
-            </div>
-            <span class="departure__verdict">Missar</span>
-          </li>
-
-          <li class="departure" data-verdict="spring">
-            <span class="departure__line">17</span>
-            <div class="departure__body">
-              <p class="departure__destination">Skarpnäck</p>
-              <p class="departure__time">14:31 · om 5 min</p>
-            </div>
-            <span class="departure__verdict">Spring</span>
-          </li>
-
-          <li class="departure" data-verdict="hinner">
-            <span class="departure__line">18</span>
-            <div class="departure__body">
-              <p class="departure__destination">Farsta strand</p>
-              <p class="departure__time">
-                <s>14:36</s> <strong>14:39</strong> · försenad 3 min
-              </p>
-            </div>
-            <span class="departure__verdict">Hinner</span>
-          </li>
-
-          <li class="departure" data-verdict="installd">
-            <span class="departure__line">2</span>
-            <div class="departure__body">
-              <p class="departure__destination">Sofia</p>
-              <p class="departure__time"><s>14:40</s> · avgången är inställd</p>
-            </div>
-            <span class="departure__verdict">Inställd</span>
-          </li>
-        </ul>
+        <div id="departures-message"></div>
+        <ul class="departures__list" id="list" aria-label="Avgångar"></ul>
       </section>
     </main>
 

@@ -1,6 +1,10 @@
 import { fetchJson, departuresUrl, SITES_URL } from "./api";
 import { parseSavedStops, parseStops, parseDepartures } from "./parse";
-import { renderSearchResults, renderSavedList } from "./render";
+import {
+  renderSearchResults,
+  renderSavedList,
+  renderDepartures,
+} from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
 import type { Stop, SavedStop, ButtonState, Departure } from "./types";
 import { writeSaved, readSaved, removeSaved } from "./storage";
@@ -49,6 +53,7 @@ const el = {
   savedStopStatus: find("#saved-stops-status"),
   status: find("#status"),
   departures: find(".departures"),
+  departuresMessage: find("#departures-message"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -127,7 +132,12 @@ async function showDepartures(): Promise<void> {
     state.departures = parsed.items;
     state.skipped = parsed.skipped;
 
-    el.status.textContent = `Visar ${state.departures.length} avgångar.`;
+    renderDepartures(el.departures, state.departures);
+
+    const skipped =
+      state.skipped > 0 ? ` ${state.skipped} kunde inte visas.` : "";
+    el.status.textContent = `Visar ${state.departures.length} avgångar.${skipped}`;
+
     setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
