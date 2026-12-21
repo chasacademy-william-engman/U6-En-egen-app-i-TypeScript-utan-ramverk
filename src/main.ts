@@ -192,6 +192,14 @@ async function showDepartures(): Promise<void> {
     return;
   }
 
+  const stop = state.saved.find((s) => s.id === id);
+  renderDeparturesHeader(
+    el.departuresHeading,
+    el.departuresMeta,
+    stop,
+    new Date(),
+  );
+
   renderMessage(el.departuresMessage, {
     kind: "loading",
     title: "Laddar",
@@ -218,7 +226,7 @@ async function showDepartures(): Promise<void> {
     // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
 
-    setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "error");
+    setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "idle");
     renderMessage(el.departuresMessage, {
       kind: "error",
       title: "Något gick fel",
@@ -251,6 +259,10 @@ async function search(): Promise<void> {
 
     searchState.results = findStops(searchState.allStops, query);
     renderSearch();
+    if (searchState.results.length === 0) {
+      el.searchStatus.textContent = `Inga hållplatser matchar "${query.trim()}".`;
+    }
+
     setButtonState(searchButton, searchLabel, SEARCH_BUTTON_LABEL, "idle");
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
