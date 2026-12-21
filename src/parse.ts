@@ -14,7 +14,13 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { Stop, SavedStop, ParsedList } from "./types";
+import type {
+  Stop,
+  SavedStop,
+  ParsedList,
+  Departure,
+  DepartureStatus,
+} from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -63,6 +69,7 @@ export function parseSavedStops(data: unknown): ParsedList<SavedStop> {
 
 /* Type Guards */
 
+// Stop typeguards
 function parseStop(raw: unknown): Stop | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("id" in raw) || typeof raw.id !== "number") return null;
@@ -79,4 +86,64 @@ function parseSavedStop(raw: unknown): SavedStop | null {
     return null;
 
   return { id: raw.id, name: raw.name, walkMinutes: raw.walkMinutes };
+}
+
+// Departure typeguards
+const DELAY_LIMIT_MINUTES = 1;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+// Gör om SL:s tidstext till en Date. null om texten inte är en giltig tid.
+function parseTime(text: string): Date | null {
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+// Kontrollerar en avgång från SL.
+function parseDeparture(raw: unknown): Departure | null {
+  if (!isRecord(raw) || !isRecord(raw.line)) return null;
+
+  const { destination, state, scheduled, expected } = raw;
+  const line = raw.line.designation;
+  if (
+    typeof line !== "string" ||
+    typeof destination !== "string" ||
+    typeof state !== "string" ||
+    typeof scheduled !== "string"
+  )
+    return null;
+
+  const planned = parseTime(scheduled);
+  const actual = typeof expected === "string" ? parseTime(expected) : planned;
+  if (planned === null || actual === null) return null;
+
+  return { line, destination, status: toStatus(state, planned, actual) };
+}
+
+// Översätter SL:s tre fält till appens status.
+function toStatus(
+  state: string,
+  scheduled: Date,
+  expected: Date,
+): DepartureStatus {
+  if (state === "CANCELLED") return { kind: "cancelled", scheduled };
+
+  const delayMinutes = Math.round(
+    (expected.getTime() - scheduled.getTime()) / 60_000,
+  );
+  if (delayMinutes >= DELAY_LIMIT_MINUTES) {
+    return { kind: "delayed", scheduled, expected, delayMinutes };
+  }
+  return { kind: "onTime", time: expected };
+}
+
+export function parseDepartures(data: unknown): ParsedList<Departure> {
+  if (!isRecord(data)) throw new Error("svaret från SL är inte ett objekt");
+
+  const parsed = parseList(data.departures, parseDeparture);
+  if (parsed === null)
+    throw new Error("svaret innehåller ingen lista med avgångar");
+  return parsed;
 }

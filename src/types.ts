@@ -39,6 +39,17 @@ export type ParsedList<T> = {
   skipped: number;
 };
 
+export type DepartureStatus =
+  | { kind: "onTime"; time: Date }
+  | { kind: "delayed"; scheduled: Date; expected: Date; delayMinutes: number }
+  | { kind: "cancelled"; scheduled: Date };
+
+export type Departure = {
+  line: string;
+  destination: string;
+  status: DepartureStatus;
+};
+
 export type Verdict = "hinner" | "spring" | "missar";
 
 export type ButtonState = "idle" | "loading" | "success" | "error";
