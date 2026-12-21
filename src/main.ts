@@ -1,8 +1,8 @@
-import { fetchJson, urlFor, SITES_URL } from "./api";
-import { parseSavedStops, parseStops } from "./parse";
+import { fetchJson, departuresUrl, SITES_URL } from "./api";
+import { parseSavedStops, parseStops, parseDepartures } from "./parse";
 import { renderSearchResults, renderSavedList } from "./render";
 import { findStops, SEARCH_BUTTON_LABEL } from "./search";
-import type { Stop, SavedStop, ButtonState } from "./types";
+import type { Stop, SavedStop, ButtonState, Departure } from "./types";
 import { writeSaved, readSaved, removeSaved } from "./storage";
 import "./style.css";
 
@@ -10,7 +10,7 @@ import "./style.css";
 // Vilken hållplats, när källan är sl: ?site=1002
 // Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
 const params = new URLSearchParams(location.search);
-const url = urlFor(params.get("source"), params.get("site") ?? "1002");
+const source = params.get("source");
 const latency = Number(params.get("latency") ?? 800);
 
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
@@ -58,12 +58,12 @@ const el = {
 const savedStops = parseSavedStops(readSaved()).items;
 
 const state: {
-  allStops: Stop[];
+  departures: Departure[];
   skipped: number;
   saved: SavedStop[];
   selectedId: number | null;
 } = {
-  allStops: [],
+  departures: [],
   skipped: 0,
   saved: savedStops,
   selectedId: savedStops[0]?.id ?? null, // the first saved stop, or none
@@ -115,25 +115,24 @@ function setButtonState(
 }
 
 // Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
-async function load(): Promise<void> {
-  const loadButton = el.loadButton;
-  const loadLabel = el.loadLabel;
+async function showDepartures(): Promise<void> {
+  if (state.selectedId === null) return; // ingen hållplats vald
 
-  setButtonState(loadButton, loadLabel, BUTTON_LABEL, "loading");
+  setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "loading");
 
   try {
-    const data = await fetchJson(url, latency); // utifrån: unknown
-    const parsed = parseStops(data); // gränsen: unknown in, appens typer ut
-    state.allStops = parsed.items; // appen: härifrån litar vi på typerna
+    const url = departuresUrl(state.selectedId, source);
+    const data = await fetchJson(url, latency);
+    const parsed = parseDepartures(data);
+    state.departures = parsed.items;
     state.skipped = parsed.skipped;
 
-    // render();
-    setButtonState(loadButton, loadLabel, BUTTON_LABEL, "success");
+    el.status.textContent = `Visar ${state.departures.length} avgångar.`;
+    setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "success");
   } catch (error) {
-    // Det som kastas är också unknown.
     const message = error instanceof Error ? error.message : String(error);
-    setButtonState(loadButton, loadLabel, BUTTON_LABEL, "error");
-    el.status.textContent = `Kunde inte ladda data (${message}).`;
+    setButtonState(el.loadButton, el.loadLabel, BUTTON_LABEL, "error");
+    el.status.textContent = `Kunde inte hämta avgångar (${message}).`;
   }
 }
 
@@ -170,7 +169,7 @@ function pickStop(id: number): void {
     state.selectedId,
     el.savedStopStatus,
   );
-  // void showDepartures(); // senare: hämta avgångar för den valda
+  void showDepartures(); // senare: hämta avgångar för den valda
 }
 
 function saveStop(form: HTMLFormElement): void {
@@ -216,8 +215,7 @@ function removeStop(id: number): void {
 
 // ---------- 5. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
-el.loadButton.addEventListener("click", () => void load());
-
+el.loadButton.addEventListener("click", () => void showDepartures());
 el.searchButton.addEventListener("click", () => void search());
 el.searchForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -250,4 +248,5 @@ renderSavedList(
   state.selectedId,
   el.savedStopStatus,
 );
+void showDepartures();
 renderSearch();
