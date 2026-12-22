@@ -85,6 +85,12 @@ Alla filer importerar typerna från `types.ts` med `import type` som säger att 
 
 ### En bugg som TypeScript hittade
 
+När jag i `renderSearch` skrev `searchState.results > 0` alltså en lista jämförd med ett tal fick jag felet _Operator '>' cannot be applied to types 'Stop[]' and 'number'_. Jag var då tvungen att lägga till `.length` och i JavaScript hade detta alltid blivit falskt utan att något syntes.
+
 ### En bugg jag hittade med DevTools
 
+När jag klickade snabbt mellan två hållplatser visades avgångarna för fel hållplats. I **Network**-fliken med `?latency=3000` såg jag att svaren kom i en annan ordning än jag klickade. Jag löste det med kontrollen `if (state.selectedId !== id) return;` efter `await` som ignorerar gamla svar.
+
 ### Det här skulle jag göra annorlunda
+
+Nästa gång skulle jag göra tydligare funktionsnamn eftersom nu skiljer sig vissa funktioner t.ex. `parseStop` och `parseStops` med en bokstav som gör olika saker. Jag märkte det när jag förklarade `parseList` i README:n och jag skulle i stället ha skrivit namn som säger vad som är skillnaden. Till exempel `parseDepartureRow` och `parseDeparturesResponse`.
