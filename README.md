@@ -6,28 +6,28 @@ Detta är en app som låter användare söka på och spara en hållplats med sin
 
 **Publicerad:** https://chasacademy-william-engman.github.io/U6-En-egen-app-i-TypeScript-utan-ramverk/
 
-För att köra appen lokalt behöver man klona ned appen från github och skriva: `npm install` -> `npm run check` -> `npm run dev`.
+För att köra appen lokalt behöver man klona ned appen från github och skriva: `npm install`-> `npm run dev`.
 
 För att testa gränsen och felhantering kan man i slutet på URL:en lägga till: `?source=trasig` (trasig data) eller `?source=broken` (fel på hämtningen av datan).
-För att testa localstorages felhantering kan man i Application-fliken välja localstorage och ändra dess data till fel värde, ta bort värden osv.
+För att testa localStorages felhantering kan man i Application-fliken välja localStorage och ändra dess data till fel värde, ta bort värden osv.
 
 ## Plan
 
-Jag valde att göra **“Hinner jag?”** och skrev en plan vid start men skriv in i readme efterhand.
+Jag valde att göra **“Hinner jag?”** och skrev en plan vid start men skrev in i readme efterhand.
 
-Söka upp hållplatser.
-Spara hållplatser med gångtid i `localstorage`
-Visa avgångar för en vald hållplats, med försenade och inställda
-Räkna ut Hinner, Springa eller Missar
-Lägen laddar, fel och tomt, och sedan publicera
+1. Söka upp hållplatser.
+2. Spara hållplatser med gångtid i `localStorage`
+3. Visa avgångar för en vald hållplats, med försenade och inställda
+4. Räkna ut Hinner, Spring eller Missar
+5. Lägen laddar, fel och tomt, och sedan publicera
 
-Det som ändrades från den ursprungliga planen var att avgångarna först visade alla hållplatser som SL skickade (135 stycken) och några som redan hade gått. Därför filtrerar appen nu bort gamla avgångar och visar max de 40 närmaste. Jag valde 40 då slussen har många avgångar och en bra andel kan vara missade.
+Det som ändrades från den ursprungliga planen var att avgångarna först visade alla avgångar som SL skickade (135 stycken) och några som redan hade gått. Därför filtrerar appen nu bort gamla avgångar och visar max de 40 närmaste. Jag valde 40 då Slussen har många avgångar och en bra andel kan vara missade.
 
 ## Typerna i min app
 
 ### Datans väg
 
-Först hämtar `showDepartures()` avgångsdata från SL med hjälp av hjälpfunktion `fetchJson` för hämtningen och `departuresUrl`. Svaret har typen `unknown`, eftersom appen inte kan garantera eller veta vad för typ av data som kommer in. Därför behöver vi kontroller för att garantera det i `parse.ts`. Sen kontrollerar vi att den datan vi behöver är en sträng och att tiden går att göra om till en `Date`. Statusen byggs i `toStatus` med hjälp av typen DepartureStatus. Ut får vi `ParsedList<Departure>` och dess items sparas i `state.departures`. `getVerdict` i `verdict.ts` räknar ut omdömet. så att avgångarna blir `DepartureView`. Datan renderas senare i `renderDepartures` i `render.ts`.
+Först hämtar `showDepartures()` avgångsdata från SL med hjälp av hjälpfunktion `fetchJson` för hämtningen och `departuresUrl`. Svaret har typen `unknown`, eftersom appen inte kan garantera eller veta vad för typ av data som kommer in. Därför behöver vi kontroller för att garantera det i `parse.ts`. Den kontrollerar att datan och line är ett objekt (isRecord). Sen kontrollerar vi att den datan vi behöver är en sträng och att tiden går att göra om till en `Date`. Statusen byggs i `toStatus` med hjälp av typen DepartureStatus. Ut får vi `ParsedList<Departure>` och dess `items` sparas i `state.departures`. `getVerdict` i `verdict.ts` räknar ut omdömet så att avgångarna blir `DepartureView`. Datan renderas senare i `renderDepartures` i `render.ts`.
 
 Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL har tre fält, `state`, `scheduled` och `expected`. För att veta om en avgång är sen måste man själv jämföra tiderna. I min app med `DepartureStatus` finns `onTime`, `delayed` och `cancelled` där den försenade redan har uträknad `delayMinutes`. Därför behöver `render.ts` nu bara en `switch` på `kind` utan att räkna ut tider eller känna till ord från SL.
 
