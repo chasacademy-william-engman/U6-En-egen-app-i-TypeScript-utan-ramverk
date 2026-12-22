@@ -77,7 +77,9 @@ Alla filer importerar typerna från `types.ts` med `import type` som säger att 
 
 ### tsconfig.json
 
-<!-- Tre inställningar. Vad gör var och en, och vad skulle hända utan den? -->
+1. `strict` gör att TypeScript blir extra strikt när det gäller tydlighet med sina typer. Utan den så släpper TypeScript igenom slarvfel och gissningar vilket gör att buggar inte upptäcks förrän programmet kraschar. Den gör till exempel att `null` och `undefined` i min kod `state.saved.find(...)` måste hanteras och att ett värde inte kan bli `any`.
+2. `noUnusedLocals` är en regel i TypeScript som ger ett fel om man skapar en variabel, funktion eller import som man sedan glömmer använda. Koden fungerar utan den men man riskerar att fylla filerna med onödig kod som bara tar plats och gör det svårare att läsa. Till exempel i min kod så flaggade den för `clearDepartures` som aldrig anropades och det visade att listan inte tömdes när man bytte hållplats.
+3. `verbatimModuleSyntax` är en regel i TypeScript som tvingar en att tydligt skriva ut `type` när man importerar eller exporterar rena typer. Utan den så försöker kompilatorn själv lista ut vilka importer som bara är typer och raderar dem automatiskt när koden görs om till JavaScript.
 
 ## Reflektion
 
