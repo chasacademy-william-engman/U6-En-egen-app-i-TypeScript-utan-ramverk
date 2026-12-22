@@ -55,6 +55,8 @@ Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL
 
 [`import type` i render.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L1)
 
+Alla filer importerar typerna från `types.ts` med `import type` som säger att importen **bara** innehåller typer t.ex. `Stop` och `SavedStop`. Importraden finns medan man skriver koden och tas bort när TypeScript blir JavaScript. `verbatimModuleSyntax` är påslaget i min `tsconfig.json` vilket gör att den kräver att typerna importeras med `import type` annars blir det fel. Det gör det även tydligt för den som läser vad som är typer och vad som är riktig kod och i `main.ts` kan man tydligt se att funktioner importeras med `import` och typerna med `import type`.
+
 #### 5. Intersection
 
 [`SavedStop`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L11-L14) och [`DepartureView`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L32-L35) i types.ts
