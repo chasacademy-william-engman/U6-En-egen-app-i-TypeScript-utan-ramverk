@@ -49,6 +49,8 @@ Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL
 
 [`isRecord` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L69-L71)
 
+`isRecord` kontrollerar att ett värde är ett objekt och inte `null` som måste kontrolleras för att `typeof null` också ger `"object"`. Den returnerar `value is Record<string, unknown>` vilket är vad som gör funktionen till en type guard så TypeScript efter `if (isRecord(x))` vet att `x` är ett objekt där varje fält är `unknown`. Den används i `parseDeparture` där varje avgång och dess `line` kontrolleras och i `parseDepartures` där hela svaret från SL kontrolleras. Ett `unknown` får man inte läsa något från så `raw.destination` ger ett typfel men med `isRecord` får man läsa det, dock så kräver fälten extra kontroller med `typeof`.
+
 #### 4. import type
 
 [`import type` i render.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L1)
