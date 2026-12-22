@@ -27,7 +27,7 @@ Det som ändrades från den ursprungliga planen var att avgångarna först visad
 
 ### Datans väg
 
-Först hämtar `showDepartures()` avgångsdata från SL med hjälp av hjälpfunktion `fetchJson` för hämtningen och `departuresUrl`. Svaret har typen `unknown`, eftersom appen inte kan garantera eller veta vad för typ av data som kommer in. Därför behöver vi kontroller för att garantera det i `parse.ts`. Den kontrollerar att datan och line är ett objekt (isRecord). Sen kontrollerar vi att den datan vi behöver är en sträng och att tiden går att göra om till en `Date`. Statusen byggs i `toStatus` med hjälp av typen DepartureStatus. Ut får vi `ParsedList<Departure>` och dess `items` sparas i `state.departures`. `getVerdict` i `verdict.ts` räknar ut omdömet så att avgångarna blir `DepartureView`. Datan renderas senare i `renderDepartures` i `render.ts`.
+Först hämtar `showDepartures()` avgångsdata från SL med hjälp av hjälpfunktion `fetchJson` för hämtningen och `departuresUrl`. Svaret har typen `unknown` och därför kontrolleras det i `parse.ts`. Den kontrollerar att varje avgång och dess `line` är ett objekt (`isRecord`) och att det vi behöver är strängar, samt om tiden kan göras om till `Date`. Statusen byggs i `toStatus` med hjälp av typen `DepartureStatus`. Ut får vi `ParsedList<Departure>` och dess `items` sparas i `state.departures`, därefter räknar `getVerdict` i `verdict.ts` ut omdömet så att avgångarna blir `DepartureView`. Datan renderas senare i `renderDepartures` i `render.ts`.
 
 Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL har tre fält, `state`, `scheduled` och `expected`. För att veta om en avgång är sen måste man själv jämföra tiderna. I min app med `DepartureStatus` finns `onTime`, `delayed` och `cancelled` där den försenade redan har uträknad `delayMinutes`. Därför behöver `render.ts` nu bara en `switch` på `kind` utan att räkna ut tider eller känna till ord från SL.
 
@@ -36,6 +36,8 @@ Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL
 #### 1. Egna typer
 
 <!-- Länk, vad koden gör, varför du löste det så, och varför type och inte interface. -->
+
+[types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/main/src/types.ts)
 
 #### 2. Discriminated union med switch och assertNever
 
