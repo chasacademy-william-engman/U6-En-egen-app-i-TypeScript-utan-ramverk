@@ -43,6 +43,8 @@ Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL
 
 [`DepartureStatus` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L21-L24), som byggs i [`toStatus` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L101-L115) och ritas med [`switch` och `assertNever` i render.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L156-L176)
 
+`DepartureStatus` har tre varianter `onTime`, `delayed` och `cancelled` som skiljs åt av fältet `kind` och byggs i `toStatus` i `parse.ts` av `state`, `scheduled` och `expected`. I `render.ts` väljer en `switch` hur tiden ritas: vanlig tid, överstruket med en ny tid eller "avgången är inställd". `assertNever` kan bara anropas med något av typen `never` och det är `status` bara om alla tre fallen redan är hanterade. Om någon lägger till en fjärde variant i `DepartureStatus` men glömmer att rita den, blir det ett typfel i `render.ts`.
+
 #### 3. Egen type guard
 
 [`isRecord` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L69-L71)
