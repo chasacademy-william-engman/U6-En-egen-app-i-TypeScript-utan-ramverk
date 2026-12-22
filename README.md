@@ -73,6 +73,8 @@ Alla filer importerar typerna från `types.ts` med `import type` som säger att 
 
 [`Record<Verdict, string>`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L125-L129) och [`Pick<SavedStop, "name" | "walkMinutes">`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L194-L208) i render.ts
 
+`Record<Verdict, string>` i `render.ts` är objektet `VERDICT_LABEL` med texten för varje omdöme: `hinner` blir "Hinner" osv. `Record` kräver att **varje** värde i `Verdict` har en text och saknas en text eller lägger någon till ett nytt omdöme utan att ge det en text blir det ett typfel. `Pick<SavedStop, "name" | "walkMinutes">` är parametertypen i `renderDeparturesHeader` som bara plockar `name` och `walkMinutes` ur `SavedStop`, vilket visar att funktionen bara behöver de två fälten till rubriken och klockan och `Pick` gör att den inte kan använda något annat.
+
 ### tsconfig.json
 
 <!-- Tre inställningar. Vad gör var och en, och vad skulle hända utan den? -->
