@@ -35,21 +35,33 @@ Ett exempel på data som ser annorlunda ut i appen än från SL är statusen. SL
 
 #### 1. Egna typer
 
-<!-- Länk, vad koden gör, varför du löste det så, och varför type och inte interface. -->
+[`Stop`, `SavedStop`, `Departure` och `Verdict` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L1-L30)
 
-[types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/main/src/types.ts)
+`Stop` beskriver en hållplats med dess `id` och `name` från `sites.json` och `Departure` beskriver vilken linje `line` det berör, dess destination `destination` och dess status, `status` av typen `DepartureStatus`. Jag valde `Stop` för att bara få ut `id` och `name` då sökningen inte behöver mer data. Jag valde `Departure` för att hålla koll på varje avgångs linje, destination och status som t.ex. `onTime` som ska synas i listan för varje sparad hållplats. Jag valde `type` och inte `interface` för att jag blandar objekt med unioner (`|`) och för att det ska vara konsekvent.
 
 #### 2. Discriminated union med switch och assertNever
 
+[`DepartureStatus` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L21-L24), som byggs i [`toStatus` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L101-L115) och ritas med [`switch` och `assertNever` i render.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L156-L176)
+
 #### 3. Egen type guard
+
+[`isRecord` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L69-L71)
 
 #### 4. import type
 
+[`import type` i render.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L1)
+
 #### 5. Intersection
+
+[`SavedStop`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L11-L14) och [`DepartureView`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L32-L35) i types.ts
 
 #### 6. Egen generisk funktion eller typ
 
+[`parseList<T>` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L10-L30) och [`ParsedList<T>` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L16-L19)
+
 #### 7. Utility types
+
+[`Record<Verdict, string>`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L125-L129) och [`Pick<SavedStop, "name" | "walkMinutes">`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L194-L208) i render.ts
 
 ### tsconfig.json
 
