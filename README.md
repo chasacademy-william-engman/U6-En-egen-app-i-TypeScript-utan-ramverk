@@ -67,6 +67,8 @@ Alla filer importerar typerna från `types.ts` med `import type` som säger att 
 
 [`parseList<T>` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L10-L30) och [`ParsedList<T>` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L16-L19)
 
+`parseList<T>` går igenom en lista som är `unknown` och kontrollerar varje rad med en funktion den får som argument. Är datan en lista returneras `ParsedList<T>` med `items` och `skipped` och är den inte en lista returneras `null`. Jag använder den i `parseStops` med `Stop`, `parseSavedStops` med `SavedStop` och i `parseDepartures` med `Departure`. `T` står för "typen på en rad" och TypeScript räknar ut vad `T` är från kontrollfunktionen som man skickar in t.ex. med `parseStop` blir `T` en `Stop`, utan `parseList` hade man haft tre nästan likadana loopar och hittar man ett fel hade man behövt ändra i alla.
+
 #### 7. Utility types
 
 [`Record<Verdict, string>`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L125-L129) och [`Pick<SavedStop, "name" | "walkMinutes">`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/render.ts#L194-L208) i render.ts
