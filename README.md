@@ -6,20 +6,20 @@ Detta är en app som låter användare söka på och spara en hållplats med sin
 
 **Publicerad:** https://chasacademy-william-engman.github.io/U6-En-egen-app-i-TypeScript-utan-ramverk/
 
-För att köra appen lokalt behöver man klona ned appen från github och skriva: `npm install`-> `npm run dev`.
+För att köra appen lokalt behöver man klona ned appen från github och skriva: `npm install` -> `npm run dev`.
 
 För att testa gränsen och felhantering kan man i slutet på URL:en lägga till: `?source=trasig` (trasig data) eller `?source=broken` (fel på hämtningen av datan).
-För att testa localStorages felhantering kan man i Application-fliken välja localStorage och ändra dess data till fel värde, ta bort värden osv.
+För att testa felhantering för `localStorage` kan man i Application-fliken välja localStorage och ändra dess data till fel värde, ta bort värden osv.
 
 ## Plan
 
-Jag valde att göra **“Hinner jag?”** och skrev en plan vid start men skrev in i readme efterhand.
+Jag valde att göra **“Hinner jag?”** och skrev en plan vid start men skrev in den i README:n i efterhand.
 
 1. Söka upp hållplatser.
-2. Spara hållplatser med gångtid i `localStorage`
-3. Visa avgångar för en vald hållplats, med försenade och inställda
-4. Räkna ut Hinner, Spring eller Missar
-5. Lägen laddar, fel och tomt, och sedan publicera
+2. Spara hållplatser med gångtid i `localStorage`.
+3. Visa avgångar för en vald hållplats, med försenade och inställda.
+4. Räkna ut Hinner, Spring eller Missar.
+5. Lägen laddar, fel och tomt, och sedan publicera.
 
 Det som ändrades från den ursprungliga planen var att avgångarna först visade alla avgångar som SL skickade (135 stycken) och några som redan hade gått. Därför filtrerar appen nu bort gamla avgångar och visar max de 40 närmaste. Jag valde 40 då Slussen har många avgångar och en bra andel kan vara missade.
 
