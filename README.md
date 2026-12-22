@@ -61,6 +61,8 @@ Alla filer importerar typerna från `types.ts` med `import type` som säger att 
 
 [`SavedStop`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L11-L14) och [`DepartureView`](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L32-L35) i types.ts
 
+`SavedStop` är `Stop & { walkMinutes: number }` alltså allt som finns i en `Stop` plus gångtiden. På samma sätt är `DepartureView` `Departure & { verdict: Verdict | null }`. Varken gångtiden eller omdömet kommer från SL utan **användaren** skriver själv gångtiden och omdömet räknar appen ut i `getVerdict`. Jag använde `&` för att slippa skriva `id` och `name` en gång till i `SavedStop` och skulle jag ändra `Stop` senare följer ändringarna automatiskt med så de två typerna inte kan glida isär.
+
 #### 6. Egen generisk funktion eller typ
 
 [`parseList<T>` i parse.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/parse.ts#L10-L30) och [`ParsedList<T>` i types.ts](https://github.com/chasacademy-william-engman/U6-En-egen-app-i-TypeScript-utan-ramverk/blob/f6ffedbe4c622099de5ac1a8dd8d5f6ea78d7820/src/types.ts#L16-L19)
